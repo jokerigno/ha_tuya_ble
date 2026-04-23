@@ -18,6 +18,8 @@ from homeassistant.const import (
     UnitOfTemperature,
     UnitOfTime,
     UnitOfVolume,
+    UnitOfElectricCurrent,
+    UnitOfElectricPotential,
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import EntityCategory
@@ -169,6 +171,8 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
                     "gumrixyt",
                     "uamrw6h3",
                     "okkyfgfs",
+                    "bvclwu9b",
+                    "k53ok3u9",
                 ],  # Smart Lock
                 [
                     TuyaBLESensorMapping(
@@ -194,6 +198,19 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
                         ),
                     ),
                     TuyaBLEBatteryMapping(dp_id=8),
+                    TuyaBLESensorMapping(
+                        dp_id=40,
+                        description=SensorEntityDescription(
+                            key="lock_door_status",
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                            device_class=SensorDeviceClass.ENUM,
+                            options=[
+                                "door_status_unknown",
+                                "door_status_open",
+                                "door_status_closed",
+                            ],
+                        ),
+                    ),
                 ],
             ),
         }
@@ -309,11 +326,28 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
     "kg": TuyaBLECategorySensorMapping(
         products={
             **dict.fromkeys(
-                ["mknd4lci", "riecov42"],  # Fingerbot Plus
+                ["mknd4lci", "riecov42", "6jcvqwh0"],  # Fingerbot Plus
                 [
                     TuyaBLEBatteryMapping(dp_id=105),
                 ],
             ),
+            "bs3ubslo": [  # Fingerbot Touch
+                TuyaBLEBatteryMapping(dp_id=115),
+                TuyaBLESensorMapping(
+                    dp_id=116,
+                    description=SensorEntityDescription(
+                        key="charge_status",
+                        device_class=SensorDeviceClass.ENUM,
+                        entity_category=EntityCategory.DIAGNOSTIC,
+                        options=["none", "charging", "charge_done"],
+                    ),
+                    icons=[
+                        "mdi:power-plug-off",
+                        "mdi:battery-charging",
+                        "mdi:battery-check",
+                    ],
+                ),
+            ],
         },
     ),
     "wsdcg": TuyaBLECategorySensorMapping(
@@ -354,6 +388,37 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
                 TuyaBLEBatteryMapping(dp_id=4),
             ],
             "iv7hudlj": [  # Bluetooth Temperature Humidity Sensor
+                TuyaBLETemperatureMapping(
+                    dp_id=1,
+                    coefficient=10.0,
+                    description=SensorEntityDescription(
+                        key="va_temperature",
+                        device_class=SensorDeviceClass.TEMPERATURE,
+                        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+                        state_class=SensorStateClass.MEASUREMENT,
+                    ),
+                ),
+                TuyaBLESensorMapping(
+                    dp_id=2,
+                    description=SensorEntityDescription(
+                        key="va_moisture",
+                        device_class=SensorDeviceClass.MOISTURE,
+                        native_unit_of_measurement=PERCENTAGE,
+                        state_class=SensorStateClass.MEASUREMENT,
+                    ),
+                ),
+                TuyaBLEBatteryMapping(
+                    dp_id=4,
+                    description=SensorEntityDescription(
+                        key="battery_percentage",
+                        device_class=SensorDeviceClass.BATTERY,
+                        native_unit_of_measurement=PERCENTAGE,
+                        entity_category=EntityCategory.DIAGNOSTIC,
+                        state_class=SensorStateClass.MEASUREMENT,
+                    ),
+                ),
+            ],
+            "jm6iasmb": [  # Bluetooth Temperature Humidity Sensor
                 TuyaBLETemperatureMapping(
                     dp_id=1,
                     coefficient=10.0,
@@ -429,6 +494,303 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
                     ),
                 ),
             ],
+        },
+    ),
+    "dcb": TuyaBLECategorySensorMapping(
+        products={
+            **dict.fromkeys(
+                [
+                    "z5ztlw3k",
+                    "ajrhf1aj",
+                ],  # PARKSIDE Smart battery
+                [
+                    TuyaBLEBatteryMapping(dp_id=16),
+                    TuyaBLETemperatureMapping(dp_id=11),
+                    TuyaBLESensorMapping(
+                        dp_id=172,
+                        description=SensorEntityDescription(
+                            key="battery_temp_current",
+                            device_class=SensorDeviceClass.TEMPERATURE,
+                            native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+                            state_class=SensorStateClass.MEASUREMENT,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=102,
+                        description=SensorEntityDescription(
+                            key="battery_status",
+                            device_class=SensorDeviceClass.ENUM,
+                            options=[
+                                "Ready",
+                                "Charging",
+                                "Discharging",
+                                "Full",
+                                "Sleep",
+                                "Error",
+                            ],
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=2,
+                        description=SensorEntityDescription(
+                            key="charge_current",
+                            device_class=SensorDeviceClass.CURRENT,
+                            native_unit_of_measurement=UnitOfElectricCurrent.MILLIAMPERE,
+                            state_class=SensorStateClass.MEASUREMENT,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=3,
+                        description=SensorEntityDescription(
+                            key="charge_voltage",
+                            device_class=SensorDeviceClass.VOLTAGE,
+                            native_unit_of_measurement=UnitOfElectricPotential.MILLIVOLT,
+                            state_class=SensorStateClass.MEASUREMENT,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=101,
+                        description=SensorEntityDescription(
+                            key="discharging_current",
+                            device_class=SensorDeviceClass.CURRENT,
+                            native_unit_of_measurement=UnitOfElectricCurrent.MILLIAMPERE,
+                            state_class=SensorStateClass.MEASUREMENT,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=103,
+                        description=SensorEntityDescription(
+                            key="charge_to_full_time",
+                            device_class=SensorDeviceClass.DURATION,
+                            native_unit_of_measurement=UnitOfTime.MINUTES,
+                            state_class=SensorStateClass.MEASUREMENT,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=104,
+                        description=SensorEntityDescription(
+                            key="discharge_to_empty_time",
+                            device_class=SensorDeviceClass.DURATION,
+                            native_unit_of_measurement=UnitOfTime.SECONDS,
+                            state_class=SensorStateClass.MEASUREMENT,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=8,
+                        description=SensorEntityDescription(
+                            key="charge_times",
+                            icon="mdi:counter",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=9,
+                        description=SensorEntityDescription(
+                            key="discharge_times",
+                            icon="mdi:counter",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=14,
+                        description=SensorEntityDescription(
+                            key="use_time",
+                            device_class=SensorDeviceClass.DURATION,
+                            native_unit_of_measurement=UnitOfTime.MINUTES,
+                            state_class=SensorStateClass.MEASUREMENT,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=15,
+                        description=SensorEntityDescription(
+                            key="runtime_total",
+                            device_class=SensorDeviceClass.DURATION,
+                            native_unit_of_measurement=UnitOfTime.MINUTES,
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=10,
+                        description=SensorEntityDescription(
+                            key="peak_current_times",
+                            icon="mdi:counter",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=21,
+                        description=SensorEntityDescription(
+                            key="fault",
+                            icon="mdi:alert-circle-outline",
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=107,
+                        description=SensorEntityDescription(
+                            key="over_voltage_times",
+                            icon="mdi:counter",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=108,
+                        description=SensorEntityDescription(
+                            key="under_voltage_times",
+                            icon="mdi:counter",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=109,
+                        description=SensorEntityDescription(
+                            key="overtemp_discharge_times",
+                            icon="mdi:counter",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=110,
+                        description=SensorEntityDescription(
+                            key="overtemp_charge_times",
+                            icon="mdi:counter",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=111,
+                        description=SensorEntityDescription(
+                            key="undertemp_discharge_times",
+                            icon="mdi:counter",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=112,
+                        description=SensorEntityDescription(
+                            key="undertemp_charge_times",
+                            icon="mdi:counter",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=113,
+                        description=SensorEntityDescription(
+                            key="short_circuit_times",
+                            icon="mdi:counter",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=114,
+                        description=SensorEntityDescription(
+                            key="over_current_times",
+                            icon="mdi:counter",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=19,
+                        description=SensorEntityDescription(
+                            key="product_type",
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=150,
+                        description=SensorEntityDescription(
+                            key="tool_product_type",
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=152,
+                        description=SensorEntityDescription(
+                            key="tool_rotation_speed",
+                            icon="mdi:rotate-3d-variant",
+                            state_class=SensorStateClass.MEASUREMENT,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=153,
+                        description=SensorEntityDescription(
+                            key="tool_torque",
+                            icon="mdi:screw-lag",
+                            state_class=SensorStateClass.MEASUREMENT,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=154,
+                        description=SensorEntityDescription(
+                            key="tool_runtime_total",
+                            device_class=SensorDeviceClass.DURATION,
+                            native_unit_of_measurement=UnitOfTime.MINUTES,
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=156,
+                        description=SensorEntityDescription(
+                            key="tool_fault",
+                            icon="mdi:alert-circle-outline",
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=157,
+                        description=SensorEntityDescription(
+                            key="tools_current",
+                            device_class=SensorDeviceClass.CURRENT,
+                            state_class=SensorStateClass.MEASUREMENT,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=158,
+                        description=SensorEntityDescription(
+                            key="tool_ot_times",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=159,
+                        description=SensorEntityDescription(
+                            key="tool_locked_times",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLESensorMapping(
+                        dp_id=160,
+                        description=SensorEntityDescription(
+                            key="tool_oc_times",
+                            state_class=SensorStateClass.TOTAL_INCREASING,
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                ],
+            ),
         },
     ),
     "zwjcy": TuyaBLECategorySensorMapping(
@@ -588,7 +950,7 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
                 ),
             ],
             **dict.fromkeys(
-                ["46zia2nz", "1fcnd8xk", "nxquc5lb"],
+                ["46zia2nz", "1fcnd8xk", "nxquc5lb", "svhikeyq"],
                 [
                     TuyaBLEBatteryMapping(dp_id=7),
                     TuyaBLEWorkStateMapping(dp_id=12),
@@ -604,7 +966,7 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
                     TuyaBLESensorMapping(
                         dp_id=9,
                         description=SensorEntityDescription(
-                            key="use_time",
+                            key="time_use",
                             device_class=SensorDeviceClass.DURATION,
                             native_unit_of_measurement=UnitOfTime.SECONDS,
                             state_class=SensorStateClass.MEASUREMENT,
@@ -617,7 +979,7 @@ mapping: dict[str, TuyaBLECategorySensorMapping] = {
     "cl": TuyaBLECategorySensorMapping(
         products={
             **dict.fromkeys(
-                ["4pbr8eig", "qqdxfdht", "kcy0x4pi"],  # Blind Controller
+                ["4pbr8eig", "qqdxfdht", "kcy0x4pi", "vlwf3ud6"],  # Blind Controller
                 [
                     TuyaBLEBatteryMapping(dp_id=13),
                     TuyaBLESensorMapping(

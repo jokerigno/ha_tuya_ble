@@ -10,13 +10,15 @@ from typing import Callable
 from homeassistant.components.button import (
     ButtonEntityDescription,
     ButtonEntity,
+    ButtonDeviceClass,
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
+from homeassistant.helpers.entity import EntityCategory
 
-from .const import DOMAIN
+from .const import DOMAIN, FINGERBOT_MODE_CLICK
 from .devices import TuyaBLEData, TuyaBLEEntity, TuyaBLEProductInfo
 from .tuya_ble import TuyaBLEDataPointType, TuyaBLEDevice
 
@@ -44,6 +46,27 @@ def is_fingerbot_in_push_mode(self: TuyaBLEButton, product: TuyaBLEProductInfo) 
         if datapoint:
             result = datapoint.value == 0
     return result
+
+
+def is_fingerbot_touch_in_click_mode(
+    self: TuyaBLEButton, product: TuyaBLEProductInfo
+) -> bool:
+    """Button 1: disponibile solo se mode_1 (dp101) == 0 (click) — BLE values are integers"""
+    if product.fingerbot:
+        datapoint = self._device.datapoints[product.fingerbot.mode]  # dp101
+        if datapoint:
+            return datapoint.value == 0
+    return False
+
+
+def is_fingerbot_touch_b2_in_click_mode(
+    self: TuyaBLEButton, product: TuyaBLEProductInfo
+) -> bool:
+    """Button 2: disponibile solo se mode_2 (dp102) == 0 (click)"""
+    datapoint = self._device.datapoints[102]
+    if datapoint:
+        return datapoint.value == 0
+    return False
 
 
 @dataclass
@@ -79,6 +102,33 @@ class TuyaBLECategoryButtonMapping:
 
 
 mapping: dict[str, TuyaBLECategoryButtonMapping] = {
+    "dcb": TuyaBLECategoryButtonMapping(
+        products={
+            **dict.fromkeys(
+                ["ajrhf1aj", "z5ztlw3k"],  # PARKSIDE Smart battery
+                [
+                    TuyaBLEButtonMapping(
+                        dp_id=115,
+                        description=ButtonEntityDescription(
+                            key="battery_finder",
+                            icon="mdi:find-replace",
+                            entity_category=EntityCategory.DIAGNOSTIC,
+                        ),
+                    ),
+                    TuyaBLEButtonMapping(
+                        dp_id=162,
+                        description=ButtonEntityDescription(
+                            key="factory_data_reset",
+                            device_class=ButtonDeviceClass.RESTART,
+                            icon="mdi:restore",
+                            entity_category=EntityCategory.CONFIG,
+                        ),
+                        dp_type=TuyaBLEDataPointType.DT_RAW,
+                    ),
+                ],
+            ),
+        },
+    ),
     "szjqr": TuyaBLECategoryButtonMapping(
         products={
             **dict.fromkeys(
@@ -120,11 +170,29 @@ mapping: dict[str, TuyaBLECategoryButtonMapping] = {
     "kg": TuyaBLECategoryButtonMapping(
         products={
             **dict.fromkeys(
-                ["mknd4lci", "riecov42", "bs3ubslo"],  # Fingerbot Plus
+                ["mknd4lci", "riecov42", "6jcvqwh0"],  # Fingerbot Plus
                 [
                     TuyaBLEFingerbotModeMapping(dp_id=108),
                 ],
             ),
+            "bs3ubslo": [  # Fingerbot Touch (dual button click triggers)
+                TuyaBLEButtonMapping(
+                    dp_id=1,
+                    description=ButtonEntityDescription(
+                        key="button_1_click",
+                        icon="mdi:gesture-tap",
+                    ),
+                    is_available=is_fingerbot_touch_in_click_mode,
+                ),
+                TuyaBLEButtonMapping(
+                    dp_id=2,
+                    description=ButtonEntityDescription(
+                        key="button_2_click",
+                        icon="mdi:gesture-tap",
+                    ),
+                    is_available=is_fingerbot_touch_b2_in_click_mode,
+                ),
+            ],
         },
     ),
     "znhsb": TuyaBLECategoryButtonMapping(
@@ -156,7 +224,7 @@ mapping: dict[str, TuyaBLECategoryButtonMapping] = {
     "ms": TuyaBLECategoryButtonMapping(
         products={
             **dict.fromkeys(
-                ["okkyfgfs"],  # Smart Lock
+                ["okkyfgfs", "k53ok3u9"],  # Smart Lock
                 [
                     TuyaBLEButtonMapping(
                         dp_id=6,

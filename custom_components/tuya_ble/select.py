@@ -19,6 +19,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
 from .const import (
     DOMAIN,
+    FINGERBOT_MODE_CLICK,
     FINGERBOT_MODE_PROGRAM,
     FINGERBOT_MODE_PUSH,
     FINGERBOT_MODE_SWITCH,
@@ -58,6 +59,23 @@ class TuyaBLEFingerbotModeMapping(TuyaBLESelectMapping):
             entity_category=EntityCategory.CONFIG,
             options=[
                 FINGERBOT_MODE_PUSH,
+                FINGERBOT_MODE_SWITCH,
+                FINGERBOT_MODE_PROGRAM,
+            ],
+        )
+    )
+
+
+@dataclass
+class TuyaBLEFingerbotTouchModeMapping(TuyaBLESelectMapping):
+    """Fingerbot Touch mode mapping (usa 'click' invece di 'push')"""
+
+    description: SelectEntityDescription = field(
+        default_factory=lambda: SelectEntityDescription(
+            key="fingerbot_mode",
+            entity_category=EntityCategory.CONFIG,
+            options=[
+                FINGERBOT_MODE_CLICK,
                 FINGERBOT_MODE_SWITCH,
                 FINGERBOT_MODE_PROGRAM,
             ],
@@ -139,6 +157,22 @@ mapping: dict[str, TuyaBLECategorySelectMapping] = {
                 TuyaBLEWeatherDelayMapping(dp_id=10),
                 TuyaBLESmartWeatherMapping(dp_id=13),
             ],
+            "svhikeyq": [  # Smart water timer
+                TuyaBLESelectMapping(
+                    dp_id=10,
+                    description=SelectEntityDescription(
+                        key="weather_delay",
+                        options=[
+                            "cancel",
+                            "24h",
+                            "48h",
+                            "72h",
+                        ],
+                        entity_category=EntityCategory.CONFIG,
+                    ),
+                ),
+                TuyaBLESmartWeatherMapping(dp_id=13),
+            ],
         },
     ),
     "co2bj": TuyaBLECategorySelectMapping(
@@ -154,6 +188,43 @@ mapping: dict[str, TuyaBLECategorySelectMapping] = {
                     ),
                 ),
             ],
+        },
+    ),
+    "dcb": TuyaBLECategorySelectMapping(
+        products={
+            **dict.fromkeys(
+                ["ajrhf1aj", "z5ztlw3k"],  # PARKSIDE Smart battery
+                [
+                    TuyaBLESelectMapping(
+                        dp_id=105,
+                        description=SelectEntityDescription(
+                            key="battery_work_mode",
+                            icon="mdi:leaf-circle-outline",
+                            options=[
+                                "Performance",
+                                "Balanced",
+                                "Eco",
+                                "Expert",
+                            ],
+                            entity_category=EntityCategory.CONFIG,
+                        ),
+                    ),
+                    TuyaBLESelectMapping(
+                        dp_id=174,
+                        description=SelectEntityDescription(
+                            key="pack_work_mode",
+                            icon="mdi:leaf-circle-outline",
+                            options=[
+                                "Performance",
+                                "Balanced",
+                                "Eco",
+                                "Expert",
+                            ],
+                            entity_category=EntityCategory.CONFIG,
+                        ),
+                    ),
+                ],
+            ),
         },
     ),
     "ms": TuyaBLECategorySelectMapping(
@@ -220,7 +291,7 @@ mapping: dict[str, TuyaBLECategorySelectMapping] = {
     "szjqr": TuyaBLECategorySelectMapping(
         products={
             **dict.fromkeys(
-                ["3yqdo5yt", "xhf790if"],  # CubeTouch 1s and II
+                ["3yqdo5yt", "xhf790if", "yn4x5fa7"],  # CubeTouch 1s and II
                 [
                     TuyaBLEFingerbotModeMapping(dp_id=2),
                 ],
@@ -258,11 +329,26 @@ mapping: dict[str, TuyaBLECategorySelectMapping] = {
     "kg": TuyaBLECategorySelectMapping(
         products={
             **dict.fromkeys(
-                ["mknd4lci", "riecov42", "bs3ubslo"],  # Fingerbot Plus
+                ["mknd4lci", "riecov42", "6jcvqwh0"],  # Fingerbot Plus
                 [
                     TuyaBLEFingerbotModeMapping(dp_id=101),
                 ],
             ),
+            "bs3ubslo": [  # Fingerbot Touch (dual button, mode = click/switch/program)
+                TuyaBLEFingerbotTouchModeMapping(dp_id=101),  # mode_1
+                TuyaBLEFingerbotTouchModeMapping(
+                    dp_id=102,
+                    description=SelectEntityDescription(
+                        key="fingerbot_mode_2",
+                        entity_category=EntityCategory.CONFIG,
+                        options=[
+                            FINGERBOT_MODE_CLICK,
+                            FINGERBOT_MODE_SWITCH,
+                            FINGERBOT_MODE_PROGRAM,
+                        ],
+                    ),
+                ),
+            ],
         },
     ),
     "wsdcg": TuyaBLECategorySelectMapping(
@@ -280,6 +366,18 @@ mapping: dict[str, TuyaBLECategorySelectMapping] = {
                 ),
             ],
             "iv7hudlj": [  # Bluetooth Temperature Humidity Sensor
+                TuyaBLESelectMapping(
+                    dp_id=9,
+                    description=TemperatureUnitDescription(
+                        options=[
+                            UnitOfTemperature.CELSIUS,
+                            UnitOfTemperature.FAHRENHEIT,
+                        ],
+                        entity_registry_enabled_default=False,
+                    ),
+                ),
+            ],
+            "jm6iasmb": [  # Bluetooth Temperature Humidity Sensor
                 TuyaBLESelectMapping(
                     dp_id=9,
                     description=TemperatureUnitDescription(

@@ -20,10 +20,6 @@ from homeassistant.helpers.update_coordinator import (
     DataUpdateCoordinator,
 )
 
-from homeassistant.components.tuya.const import (
-    DPCode,
-    DPType,
-)
 
 from home_assistant_bluetooth import BluetoothServiceInfoBleak
 from .tuya_ble import (
@@ -364,6 +360,26 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
                 name="TEKXDD Fingerprint Smart Lock",
                 lock=1,
             ),
+            "k53ok3u9": TuyaBLEProductInfo(
+                name="Fingerprint Smart Lock",
+                lock=1,
+            ),
+        },
+    ),
+    "dcb": TuyaBLECategoryInfo(
+        products={
+            **dict.fromkeys(
+                ["z5ztlw3k"],
+                TuyaBLEProductInfo(  # device product_id
+                    name="PARKSIDE Smart battery 4Ah",
+                ),
+            ),
+            **dict.fromkeys(
+                ["ajrhf1aj"],
+                TuyaBLEProductInfo(  # device product_id
+                    name="PARKSIDE Smart battery 8Ah",
+                ),
+            ),
         },
     ),
     "jtmspro": TuyaBLECategoryInfo(
@@ -447,12 +463,23 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
                     ),
                 ),
             ),
+            "yn4x5fa7": TuyaBLEProductInfo(
+                name="Nedis SmartLife Finger Robot",
+                fingerbot=TuyaBLEFingerbotInfo(
+                    switch=1,
+                    mode=2,
+                    up_position=4,
+                    down_position=5,
+                    hold_time=3,
+                    reverse_positions=6,
+                ),
+            ),
         },
     ),
     "kg": TuyaBLECategoryInfo(
         products={
             **dict.fromkeys(
-                ["mknd4lci", "riecov42", "bs3ubslo"],  # device product_ids
+                ["mknd4lci", "riecov42", "6jcvqwh0"],  # device product_ids
                 TuyaBLEProductInfo(
                     name="Fingerbot Plus",
                     fingerbot=TuyaBLEFingerbotInfo(
@@ -465,6 +492,19 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
                         manual_control=107,
                         program=109,
                     ),
+                ),
+            ),
+            "bs3ubslo": TuyaBLEProductInfo(
+                name="Fingerbot Touch",
+                fingerbot=TuyaBLEFingerbotInfo(
+                    switch=1,    # dp1 = switch_1 (button 1)
+                    mode=101,    # dp101 = mode_1 (button 1 mode: click/switch/program)
+                    up_position=0,
+                    down_position=0,
+                    hold_time=0,
+                    reverse_positions=0,
+                    manual_control=0,
+                    program=0,
                 ),
             ),
         },
@@ -489,6 +529,9 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
                 name="Soil moisture sensor",
             ),
             "iv7hudlj": TuyaBLEProductInfo(
+                name="Bluetooth Temperature Humidity Sensor",
+            ),
+            "jm6iasmb": TuyaBLEProductInfo(
                 name="Bluetooth Temperature Humidity Sensor",
             ),
             "tv6peegl": TuyaBLEProductInfo(  # new device product_id
@@ -520,8 +563,21 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
                     name="Irrigation computer",
                 ),
             ),
-            "0axr5s0b": TuyaBLEProductInfo(  # device product_id
-                name="Valve controller",
+            **dict.fromkeys(
+                [
+                    "svhikeyq",
+                    "0axr5s0b",
+                ],  # device product_id
+                TuyaBLEProductInfo(
+                    name="Valve controller",
+                    watervalve=TuyaBLEWaterValveInfo(
+                        switch=1,
+                        countdown=11,
+                        weather_delay=10,
+                        smart_weather=13,
+                        use_time=15,
+                    ),
+                ),
             ),
             **dict.fromkeys(
                 [
@@ -563,14 +619,24 @@ devices_database: dict[str, TuyaBLECategoryInfo] = {
                     manufacturer="Magiacous",
                 ),
             ),
+            "umzu0c2y": TuyaBLEProductInfo(  # device product_id
+                name="Floor Lamp",
+                manufacturer="Magiacous",
+            ),
+            "6jxcdae1": TuyaBLEProductInfo(  # device product_id
+                name="Sunset Lamp",
+                manufacturer="Comfamoli",
+            ),
         },
         info=TuyaBLEProductInfo(
-            name="Strip Lights",
+            name="Lights",
         ),
     ),
     "cl": TuyaBLECategoryInfo(
         products={
-            **dict.fromkeys(["4pbr8eig"], TuyaBLEProductInfo(name="Blind Controller")),
+            **dict.fromkeys(
+                ["4pbr8eig", "vlwf3ud6"], TuyaBLEProductInfo(name="Blind Controller")
+            ),
             "kcy0x4pi": TuyaBLEProductInfo(name="Curtain Controller"),
         }
     ),

@@ -10,6 +10,7 @@ from typing import Any, Callable
 from homeassistant.components.switch import (
     SwitchEntityDescription,
     SwitchEntity,
+    SwitchDeviceClass,
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -17,7 +18,12 @@ from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 
-from .const import DOMAIN
+from .const import (
+    DOMAIN,
+    FINGERBOT_MODE_CLICK,
+    FINGERBOT_MODE_SWITCH,
+    FINGERBOT_MODE_PROGRAM,
+)
 from .devices import TuyaBLEData, TuyaBLEEntity, TuyaBLEProductInfo
 from .tuya_ble import TuyaBLEDataPointType, TuyaBLEDevice
 
@@ -69,6 +75,48 @@ def is_fingerbot_in_switch_mode(
         if datapoint:
             result = datapoint.value == 1
     return result
+
+
+def is_fingerbot_touch_in_switch_mode(
+    self: TuyaBLESwitch, product: TuyaBLEProductInfo
+) -> bool:
+    """Button 1: mode_1 (dp101) == 1 (switch) — BLE mode values are integers: 0=click,1=switch,2=program"""
+    if product.fingerbot:
+        datapoint = self._device.datapoints[product.fingerbot.mode]  # dp101
+        if datapoint:
+            return datapoint.value == 1
+    return True
+
+
+def is_fingerbot_touch_in_program_mode(
+    self: TuyaBLESwitch, product: TuyaBLEProductInfo
+) -> bool:
+    """Button 1: mode_1 (dp101) == 2 (program)"""
+    if product.fingerbot:
+        datapoint = self._device.datapoints[product.fingerbot.mode]  # dp101
+        if datapoint:
+            return datapoint.value == 2
+    return False
+
+
+def is_fingerbot_touch_b2_in_switch_mode(
+    self: TuyaBLESwitch, product: TuyaBLEProductInfo
+) -> bool:
+    """Button 2: mode_2 (dp102) == 1 (switch)"""
+    datapoint = self._device.datapoints[102]  # mode_2
+    if datapoint:
+        return datapoint.value == 1
+    return True
+
+
+def is_fingerbot_touch_b2_in_program_mode(
+    self: TuyaBLESwitch, product: TuyaBLEProductInfo
+) -> bool:
+    """Button 2: mode_2 (dp102) == 2 (program)"""
+    datapoint = self._device.datapoints[102]  # mode_2
+    if datapoint:
+        return datapoint.value == 2
+    return False
 
 
 def is_water_valve_in_switch_mode(
@@ -169,10 +217,13 @@ mapping: dict[str, TuyaBLECategorySwitchMapping] = {
                     ),
                 ],
             ),
-            "nxquc5lb": [  # Smart water timer - SOP10
-                TuyaBLEWaterValveSwitchMapping(dp_id=1),
-                TuyaBLEWaterValveWeatherSwitchMapping(dp_id=14),
-            ],
+            **dict.fromkeys(
+                ["nxquc5lb", "svhikeyq"],
+                [  # Smart water timer - SOP10
+                    TuyaBLEWaterValveSwitchMapping(dp_id=1),
+                    TuyaBLEWaterValveWeatherSwitchMapping(dp_id=14),
+                ],
+            ),
         },
     ),
     "co2bj": TuyaBLECategorySwitchMapping(
@@ -307,12 +358,16 @@ mapping: dict[str, TuyaBLECategorySwitchMapping] = {
                     TuyaBLEReversePositionsMapping(dp_id=11),
                 ],
             ),
+            "yn4x5fa7": [
+                TuyaBLEFingerbotSwitchMapping(dp_id=1),
+                TuyaBLEReversePositionsMapping(dp_id=6),
+            ],
         },
     ),
     "kg": TuyaBLECategorySwitchMapping(
         products={
             **dict.fromkeys(
-                ["mknd4lci", "riecov42", "bs3ubslo"],  # Fingerbot Plus
+                ["mknd4lci", "riecov42", "6jcvqwh0"],  # Fingerbot Plus
                 [
                     TuyaBLEFingerbotSwitchMapping(dp_id=1),
                     TuyaBLEReversePositionsMapping(dp_id=104),
@@ -345,6 +400,75 @@ mapping: dict[str, TuyaBLECategorySwitchMapping] = {
                     ),
                 ],
             ),
+            "bs3ubslo": [  # Fingerbot Touch (dual button, touch-based, mode=string enum)
+                # Button 1
+                TuyaBLESwitchMapping(
+                    dp_id=1,
+                    description=SwitchEntityDescription(
+                        key="switch",
+                    ),
+                    is_available=is_fingerbot_touch_in_switch_mode,
+                ),
+                TuyaBLESwitchMapping(
+                    dp_id=1,
+                    description=SwitchEntityDescription(
+                        key="program",
+                        icon="mdi:repeat",
+                    ),
+                    is_available=is_fingerbot_touch_in_program_mode,
+                ),
+                # Button 2
+                TuyaBLESwitchMapping(
+                    dp_id=2,
+                    description=SwitchEntityDescription(
+                        key="switch_2",
+                        icon="mdi:gesture-tap",
+                    ),
+                    is_available=is_fingerbot_touch_b2_in_switch_mode,
+                ),
+                TuyaBLESwitchMapping(
+                    dp_id=2,
+                    description=SwitchEntityDescription(
+                        key="program_2",
+                        icon="mdi:repeat",
+                    ),
+                    is_available=is_fingerbot_touch_b2_in_program_mode,
+                ),
+                # Touch enable toggles
+                TuyaBLESwitchMapping(
+                    dp_id=105,
+                    description=SwitchEntityDescription(
+                        key="touch_enable_1",
+                        icon="mdi:gesture-tap-button",
+                        entity_category=EntityCategory.CONFIG,
+                    ),
+                ),
+                TuyaBLESwitchMapping(
+                    dp_id=106,
+                    description=SwitchEntityDescription(
+                        key="touch_enable_2",
+                        icon="mdi:gesture-tap-button",
+                        entity_category=EntityCategory.CONFIG,
+                    ),
+                ),
+                # Invert switches
+                TuyaBLESwitchMapping(
+                    dp_id=107,
+                    description=SwitchEntityDescription(
+                        key="invert_switch_1",
+                        icon="mdi:swap-horizontal",
+                        entity_category=EntityCategory.CONFIG,
+                    ),
+                ),
+                TuyaBLESwitchMapping(
+                    dp_id=108,
+                    description=SwitchEntityDescription(
+                        key="invert_switch_2",
+                        icon="mdi:swap-horizontal",
+                        entity_category=EntityCategory.CONFIG,
+                    ),
+                ),
+            ],
         },
     ),
     "wk": TuyaBLECategorySwitchMapping(
@@ -456,6 +580,75 @@ mapping: dict[str, TuyaBLECategorySwitchMapping] = {
                             key="water_valve_z2",
                             name="CH2 Valve",
                             entity_registry_enabled_default=True,
+                        ),
+                    ),
+                ],
+            ),
+        },
+    ),
+    "dcb": TuyaBLECategorySwitchMapping(
+        products={
+            **dict.fromkeys(
+                [
+                    "ajrhf1aj",
+                    "z5ztlw3k",
+                ],
+                [  # PARKSIDE Smart battery
+                    TuyaBLESwitchMapping(
+                        dp_id=12,
+                        description=SwitchEntityDescription(
+                            key="upper_temp_switch",
+                            icon="mdi:thermometer-chevron-up",
+                            entity_category=EntityCategory.CONFIG,
+                        ),
+                    ),
+                    TuyaBLESwitchMapping(
+                        dp_id=22,
+                        description=SwitchEntityDescription(
+                            key="security_switch",
+                            icon="mdi:shield-lock-outline",
+                            entity_category=EntityCategory.CONFIG,
+                        ),
+                    ),
+                    TuyaBLESwitchMapping(
+                        dp_id=155,
+                        description=SwitchEntityDescription(
+                            key="kick_back_switch",
+                            icon="mdi:car-esp",
+                            entity_category=EntityCategory.CONFIG,
+                        ),
+                    ),
+                    TuyaBLESwitchMapping(
+                        dp_id=163,
+                        description=SwitchEntityDescription(
+                            key="lamp_switch",
+                            device_class=SwitchDeviceClass.SWITCH,
+                            icon="mdi:lightbulb",
+                            entity_category=EntityCategory.CONFIG,
+                        ),
+                    ),
+                    TuyaBLESwitchMapping(
+                        dp_id=170,
+                        description=SwitchEntityDescription(
+                            key="cw_or_ccw_control",
+                            icon="mdi:rotate-right",
+                            entity_category=EntityCategory.CONFIG,
+                        ),
+                    ),
+                    TuyaBLESwitchMapping(
+                        dp_id=185,
+                        description=SwitchEntityDescription(
+                            key="laser_switch",
+                            icon="mdi:laser-pointer",
+                            entity_category=EntityCategory.CONFIG,
+                        ),
+                    ),
+                    TuyaBLESwitchMapping(
+                        dp_id=186,
+                        description=SwitchEntityDescription(
+                            key="laser_pulse_switch",
+                            icon="mdi:pulse",
+                            entity_category=EntityCategory.CONFIG,
                         ),
                     ),
                 ],

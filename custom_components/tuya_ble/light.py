@@ -124,6 +124,10 @@ class TuyaLightEntityDescription(TuyaBLEEntityDescription, LightEntityDescriptio
 # <category> : { <productid> : [ TuyaLightEntityDescription(); ... ] },
 # ...}
 ProductsMapping: dict[str, dict[str, tuple[TuyaLightEntityDescription, ...]]] = {
+    "kg": {
+        # Fingerbot Touch has no backlight — suppress the kg category switch_backlight entity
+        "bs3ubslo": (),
+    },
     "dd": {
         "nvfrtxlq": (
             TuyaLightEntityDescription(
